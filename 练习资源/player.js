@@ -1,0 +1,17 @@
+(()=>{
+const score=document.querySelector('#score'),play=document.querySelector('#play'),restart=document.querySelector('#restart'),speed=document.querySelector('#speed'),status=document.querySelector('#player-status'),progress=document.querySelector('#progress'),percent=document.querySelector('#percent');
+let playing=false,frame=0,last=0,position=0,wakeLock=null;
+const speeds=Array.from({length:10},(_,i)=>(i+1)*5);
+speed.replaceChildren(...speeds.map(n=>new Option(n+' px/秒',String(n))));
+let preferred=20;
+try{const saved=Number(localStorage.getItem('score-scroll-speed'));if(saved>0&&Number.isFinite(saved))preferred=Math.max(5,Math.min(50,Math.round(saved/5)*5))}catch{}
+speed.value=String(preferred);
+const startY=()=>Math.max(0,score.getBoundingClientRect().top+window.scrollY-document.querySelector('.site-toolbar').offsetHeight-16);
+const endY=()=>Math.max(startY(),score.getBoundingClientRect().bottom+window.scrollY-window.innerHeight+document.querySelector('.player').offsetHeight+24);
+function update(){const p=Math.max(0,Math.min(1,(window.scrollY-startY())/Math.max(1,endY()-startY())));progress.style.width=`${p*100}%`;percent.textContent=`${Math.round(p*100)}%`}
+function pause(message='已暂停'){playing=false;cancelAnimationFrame(frame);play.textContent='▶ 播放';play.setAttribute('aria-pressed','false');status.textContent=message;if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}}
+function tick(now){if(!playing)return;if(last)position+=Math.min(now-last,100)/1000*Number(speed.value);last=now;const end=endY();window.scrollTo(window.scrollX,Math.min(position,end));update();if(position>=end-1){pause('播放完成');return}frame=requestAnimationFrame(tick)}
+function begin(){position=window.scrollY;if(position<startY()||position>=endY()-1)position=startY();window.scrollTo(window.scrollX,position);playing=true;last=0;play.textContent='Ⅱ 暂停';play.setAttribute('aria-pressed','true');status.textContent='正在向下滚动';frame=requestAnimationFrame(tick);if(navigator.wakeLock)navigator.wakeLock.request('screen').then(lock=>{if(playing)wakeLock=lock;else lock.release().catch(()=>{})}).catch(()=>{})}
+play.addEventListener('click',()=>playing?pause():begin());restart.addEventListener('click',()=>{pause('已回到开头');window.scrollTo(window.scrollX,startY());update()});speed.addEventListener('change',()=>{try{localStorage.setItem('score-scroll-speed',speed.value)}catch(e){}});
+window.addEventListener('wheel',()=>{if(playing)pause()},{passive:true});window.addEventListener('touchstart',e=>{if(playing&&!e.target.closest('.player'))pause()},{passive:true});document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();playing?pause():begin()}else if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(e.code)&&playing)pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()});window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',()=>{if(playing)pause();update()});window.addEventListener('load',update);document.addEventListener('score-size-change',()=>{if(playing)pause('曲谱大小已调整');requestAnimationFrame(update)});update();
+})();

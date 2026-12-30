@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>弹唱练习</title>
+<link rel="stylesheet" href="练习资源/style.css">
+<style>.score-image canvas{width:100%;display:block}#score figure{margin-bottom:12px}</style>
+<body class="reading vocal-reader"><header class="site-toolbar"><a href="吉他练习室.html"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-.16em;margin-right:5px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>返回首页</a><div class="edit-score"><button class="import" id="append" title="多选图片或 PDF，接到末尾">＋ 追加</button><button class="import" id="replace" title="替换整份曲谱">替换</button></div><a href="吉他练习室.html?view=vocal">全部曲目</a></header>
+<div class="site-content"><div class="container song-container"><section class="song-heading"><h1 id="name"></h1><p class="intro"></p><div class="song-details" id="info" role="status">正在读取谱页…</div></section><div class="score-viewport"><main id="score"></main></div></div>
+<div class="player" role="region" aria-label="自动滚动播放器"><div class="progress-track"><div id="progress"></div></div><div class="player-inner"><div class="zoom-controls" role="group" aria-label="曲谱大小"><span>曲谱大小</span><button id="zoom-out" aria-label="缩小曲谱" type="button">−</button><input id="score-size" type="range" min="50" max="100" step="5" value="100" aria-label="曲谱大小百分比"><button id="zoom-in" aria-label="放大曲谱" type="button">＋</button><output id="score-size-value" for="score-size">100%</output><button id="zoom-reset" type="button">适应宽度</button></div><div class="metronome-controls" role="group" aria-label="节拍器">
+<div class="metro-row"><button id="metro-toggle" type="button" aria-pressed="false">▶ 节拍器</button><label for="metro-bpm">速度</label><input id="metro-bpm" type="number" min="30" max="240" step="1" value="100" inputmode="numeric" aria-label="节拍器速度 BPM"><span>BPM</span><input id="metro-tempo" type="range" min="30" max="240" step="1" value="100" aria-label="节拍器速度滑块"><span id="metro-light" aria-hidden="true"></span><span id="metro-status" role="status">已停止</span></div>
+<div class="metro-row"><label for="metro-meter">拍号</label><select id="metro-meter" title="拍号：6/8 的 BPM 按附点四分音符计" aria-label="拍号"><option value="4/4">4/4</option><option value="3/4">3/4</option><option value="2/4">2/4</option><option value="6/8">6/8</option></select><label for="metro-sound">音色</label><select id="metro-sound"><option value="drums">架子鼓</option><option value="click">提示音</option></select><div id="metro-beats" aria-label="小节拍数"></div></div>
+<div class="metro-row"><label for="metro-volume">音量</label><input id="metro-volume" type="range" min="0" max="100" step="1" value="60"><output id="metro-volume-value" for="metro-volume">60%</output><span class="metro-sound-note">底鼓 · 军鼓 · 踩镲 / 离线合成</span></div><p id="metro-hint"></p></div><button id="play" class="primary" aria-pressed="false">▶ 播放</button><button id="restart" title="暂停并返回曲谱开头">↥ 回到开头</button><label class="speed-label">速度 <select id="speed" aria-label="滚动速度"><option value="5">5 px/秒</option><option value="10">10 px/秒</option><option value="15">15 px/秒</option><option value="20" selected>20 px/秒</option><option value="25">25 px/秒</option><option value="30">30 px/秒</option><option value="35">35 px/秒</option><option value="40">40 px/秒</option><option value="45">45 px/秒</option><option value="50">50 px/秒</option></select></label><span id="player-status" role="status">待播放</span><span id="percent">0%</span></div></div></div>
+<script src="练习资源/library.js?v=4"></script>
+<script src="练习资源/player.js"></script><script src="练习资源/reader.js"></script><script src="练习资源/metronome.js"></script>
+<script>
+const songs=[],id=new URLSearchParams(location.search).get('id'),builtin=songs.find(x=>x.id===id);
+let song=builtin;
+const info=document.querySelector('#info'),score=document.querySelector('#score'),play=document.querySelector('#play');
+play.disabled=true;
+const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){const c=entry.target;observer.unobserve(c);c.draw().catch(()=>info.textContent='PDF 页渲染失败，请检查文件。')}},{rootMargin:'1200px'});
+function figure(){
+ const f=document.createElement('figure');f.className='score-image';score.append(f);return f
+}
+async function start(){
+ if(!song&&id?.startsWith('custom-'))song=(await Library.custom()).find(s=>s.id===id);
+ if(!song)throw Error('没有找到曲目，请返回首页。');
+ document.querySelector('#name').textContent=song.name;document.title=song.name+' · 弹唱练习';
+ if(song.type==='指弹'){document.body.classList.replace('vocal-reader','finger-reader');document.querySelector('.site-toolbar>a:last-child').href='/finger/index.html';document.title=song.name+' · 指弹练习'}
+ document.querySelector('.intro').textContent=song.artist;
+ let settings={};
+ const files=await Library.read(song,value=>settings=value);
+ if(!files.length)throw Error('尚未导入谱页。');
+ for(const file of files){
+  if(file.type==='application/pdf'){
+   const doc=await Library.openPDF(file);
+   for(let n=1;n<=doc.numPages;n++){
+    const pg=await doc.getPage(n),v=pg.getViewport({scale:1}),canvas=document.createElement('canvas');
+    canvas.style.aspectRatio=v.width+'/'+v.height;canvas.setAttribute('aria-label','PDF 第 '+n+' 页');
+    canvas.draw=async()=>{const view=pg.getViewport({scale:Math.min(1800/v.width,2600/v.height)});canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await pg.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;pg.cleanup()};
+    figure().append(canvas);observer.observe(canvas)
+   }
+  }else{
+   const img=new Image();img.src=URL.createObjectURL(file);img.alt=song.name+' 第 '+(score.childElementCount+1)+' 页';await img.decode();figure().append(img)
+  }
+ }
+ const count=score.childElementCount;
+ [...score.children].forEach((f,j)=>{const cap=document.createElement('figcaption');cap.textContent=(j+1)+' / '+count;f.append(cap)});
+ info.replaceChildren();
+ for(const text of [settings.key||song.key,(song.capo?'Capo '+song.capo:settings.capo),count+' 页'].filter(Boolean)){
+  const span=document.createElement('span');span.textContent=text;info.append(span);
+ }
+ play.disabled=false;
+
+}
+for(const mode of ['append','replace'])document.getElementById(mode).onclick=()=>{if(!song)return;if(play.getAttribute('aria-pressed')==='true')play.click();Library.choose(song,mode,()=>location.reload())};
+start().catch(e=>{info.textContent=e.message;console.error(e)});
+</script></html>

@@ -1,0 +1,167 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>指板与音阶练习 · 元子曲谱</title><link rel="stylesheet" href="/练习资源/style.css"><style>
+    .practice-top{position:sticky;top:0;background:#f5f4eef5;backdrop-filter:blur(12px);z-index:5;padding:14px 0;border-bottom:1px solid #d8ddd3}.practice-top nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.practice-top nav a{background:#e8ece3;padding:6px 12px;border-radius:5px;font-size:13px}.practice-main{max-width:1080px;margin:auto;padding:0 24px 70px}.practice-main section{scroll-margin-top:155px;padding:24px 0;border-bottom:1px solid #d8ddd3}.diagram{display:block;margin:16px 0;background:#fffefa;border:1px solid #e0e3d9;border-radius:12px;padding:8px}.diagram img{display:block;width:100%;height:auto}.diagram span{font-size:11px;color:#758075;display:block;text-align:right}.sequence{font-size:13px;line-height:2;color:#426343}.practice-main h1{font-size:40px}.practice-main .metronome-controls{justify-content:flex-start;border:0}.practice-beat{position:sticky;bottom:0;background:#fafbf7f5;border-top:1px solid #d8ddd3;padding:5px 12px;z-index:6}@media(max-width:560px){.practice-main{padding-left:12px;padding-right:12px}.practice-main h1{font-size:30px}.practice-main section{scroll-margin-top:180px}}
+    </style><style id="room-layout">.room{max-width:1240px;margin:auto;padding:0 4vw 56px;background:#f5f4ee;color:#22352c;font:15px/1.6 Inter,"Microsoft YaHei",sans-serif}
+.room .room-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;height:72px;border-bottom:1px solid #d8ddd3;padding:0;font-size:14px}
+.room .room-bar h1{font-size:25px;margin:0;line-height:1.2;letter-spacing:-.035em}
+.room-bar>a:first-child{justify-self:start;font-weight:700}
+.room .room-bar>:last-child{justify-self:end;font-size:13px;color:#637367}
+.room-bar a:hover{text-decoration:underline}
+.room #layout,.room .shelf{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px}
+.room .shelf>.site-content{margin:0;padding:0;min-width:0}
+.room .site-content>.container{padding:0}
+.room .rail{position:sticky;top:14px;inset-inline:auto;bottom:auto;align-self:start;width:100%;padding:0;max-height:calc(100vh - 28px);overflow:auto;background:none;border:0;box-shadow:none;transform:none;z-index:1}
+.room .rail a,.room .rail button{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;gap:6px;border-radius:6px;margin:0;font-size:14px}
+.room .rail :is(a,button):hover{background:var(--mist);color:var(--leaf)}
+.room .rail nav a:not(.active):hover :is(.tuning-name,.tuning-notes,small){color:var(--leaf)}
+.room .rail p{margin:16px 12px 6px}
+.room .rail p small{display:inline;margin-left:8px}
+.room .shelf{grid-template-columns:230px minmax(0,1fr)}
+.room .rail nav a>span{display:flex;flex-direction:column;gap:2px}
+.room .rail nav a .tuning-name{font-size:13px;white-space:nowrap;letter-spacing:normal;color:#647465}
+.room .rail nav a .tuning-notes{order:-1;font:600 17px/1.35 Consolas,monospace;white-space:nowrap;letter-spacing:.025em}
+.room .rail a small{margin:0}
+.room .site-toolbar,.room .practice-top nav,#vocal>nav{position:relative;inset:auto;height:auto;margin:24px 0;padding:0;border:0;display:flex;gap:12px;align-items:center;background:none}
+.room .site-toolbar .search{flex:1;min-width:0}
+.room .search input,#vocal input,#vocal select{height:42px;border-color:#d6dcd1;font-size:14px;border-radius:5px;padding:0 14px;background:#fffefa}
+.room #save-status:empty{display:none}
+.room #global-results{top:46px;left:0;right:0}
+.room .library,.room .group-hero{margin:0;padding:0}
+.room .library>.section-heading,.room .group-hero .intro,.room .group-hero .eyebrow,.room #search-status:empty{display:none}
+.room .group-hero h1{font-size:22px;margin:0 0 17px;line-height:1.6}
+.room .favorites-section{padding:0 0 16px;margin-bottom:22px}
+.room #favorite-empty{margin:0}
+.room .favorites-section:has(#favorite-list:empty) .section-heading{margin-bottom:6px}
+.room .favorites-section:has(#favorite-list:empty) .section-heading span{display:none}
+.room .tuning-section:first-of-type{margin:0}
+.room .song-grid,#vocal .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.room .song-entry>.song-card,#vocal section{min-height:204px;padding:23px;background:#fffefa;border:1px solid #e0e3d9;border-radius:8px}
+.room .song-entry>.song-card>.song-number{padding-right:60px}
+.room .song-entry h3,#vocal .song{font-size:22px;line-height:1.4;margin:15px 0 8px}
+#vocal .song{margin-bottom:20px}
+#vocal small{font-size:11px;letter-spacing:.1em;color:#9a7a59}
+#vocal h2{font-size:19px;font-weight:600;margin-bottom:17px}
+#vocal footer{border-color:#eceee5}
+.room .practice-main{max-width:none;padding:0;margin:0}
+.room .practice-top{padding:0;border:0}
+.room .practice-top nav{flex-wrap:nowrap;overflow:auto;margin:0;padding:20px 0;gap:8px}
+.room .practice-top nav a{white-space:nowrap;padding:9px 14px}
+.room .practice-top nav a:hover{background:#d8e2d1}
+.room .practice-main section{background:#fffefa;border:1px solid #e0e3d9;padding:23px;border-radius:8px;margin:0 0 16px;scroll-margin-top:165px}
+.room .practice-main section p{margin:6px 0}
+.room .practice-main section h2{margin:0 0 8px;font-size:22px}
+.room .practice-main .eyebrow{color:#9a7a59}
+.room .practice-main .diagram{border:0;padding:0;margin:14px 0}
+.room .practice-beat{border:1px solid #d8ddd3;border-radius:8px}
+@media(max-width:1000px){.room .song-grid,#vocal .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){
+.room #layout,.room .shelf{display:block}
+.room .rail{position:static;display:flex;align-items:center;overflow:auto;margin-bottom:18px;gap:4px}
+.room .rail nav{display:flex;align-items:center}
+.room .rail a,.room .rail button{white-space:nowrap;flex:none;width:auto;padding:8px 10px}
+.room .rail p{display:none}
+.room .room-bar{height:60px;font-size:13px}
+.room .room-bar h1{font-size:22px}
+.room .room-bar>:last-child{font-size:12px}
+.room .site-toolbar,#vocal>nav{margin:16px 0;gap:6px}
+.room .search input,#vocal input,#vocal select{font-size:13px;padding:0 6px}
+.room .song-grid,#vocal .grid{gap:10px}
+.room .practice-main section,.room .song-entry>.song-card,#vocal section{padding:16px;min-height:0}
+.room .song-entry h3,#vocal .song{font-size:19px}
+.room .practice-top nav{padding:14px 0}
+}
+@media(max-width:520px){.room .song-grid,#vocal .grid{grid-template-columns:1fr}}
+
+/* Navigation and controls */
+.room{--leaf:#29543f;--mist:#e4ece0;--edge:#d4ddcf}
+.room :is(.room-bar a,.rail a,.rail button,.practice-top nav a,.favorite-button,#online,#vocal footer button){transition:color .16s,background-color .16s,border-color .16s,box-shadow .16s}
+.room .room-bar a,.room .practice-top nav a{padding:7px 13px;background:#fffefa;border:1px solid var(--edge);border-radius:9px;color:var(--leaf);font-weight:500;text-decoration:none}
+.room .room-bar a:hover,.room .practice-top nav a:hover{background:var(--mist);border-color:#b0c5b1}
+.room .room-bar a:last-child{background:transparent;border-color:transparent}
+.room .room-bar a:last-child:hover{background:var(--mist)}
+.room .door,.room .song-entry>.song-card,#vocal section,.room .practice-main section{border-radius:13px;box-shadow:0 2px 5px #22352c04}
+.room .door:hover,.room .song-entry>.song-card:hover,#vocal section:hover{border-color:#b5c8b3;box-shadow:0 7px 20px #243e3010}
+.room .rail :is(a,button),.room .door svg{border-radius:9px}
+.room .rail :is(a.active,button.on){background:var(--leaf);color:white}
+.room .rail a.active{transition:none}.room .rail nav a.active .tuning-notes{color:white}
+.room .rail a.active :is(.tuning-name,small),.room .rail button.on span{color:#e9f2e4}
+.room .search input,#vocal #q{padding-left:40px;background:#fffefa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667868' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") 14px center/17px no-repeat;border-radius:10px}
+.room .search input:focus,#vocal #q:focus,#vocal #f:focus{border-color:#6c9576;outline:none;box-shadow:0 0 0 3px #58846121}
+#vocal #f,#vocal #online,#vocal footer button,.room .practice-beat #metro-toggle{border-radius:9px}
+#vocal #online,#vocal .read{background:var(--leaf);color:white;border-color:transparent}
+#vocal footer button{padding:6px 14px;font-size:13px;font-weight:500}
+#vocal .import{background:var(--mist);color:var(--leaf)}
+#vocal #online:hover,#vocal .read:hover{background:#1d412f;filter:none}
+#vocal footer a{color:#45664f;padding:4px 0}
+.room .song-entry .favorite-button{border-radius:20px;padding:5px 11px;font-size:12px;background:#faf9f3;border-color:#e4e1d5;color:#74603c}
+.room .song-entry .favorite-button:hover,.room .song-entry .favorite-button[aria-pressed=true]{background:#f6e8c6;border-color:#e7cf97;color:#795219}
+.room .practice-main:has(#mi:target) a[href="#mi"],.room .practice-main:has(#sol:target) a[href="#sol"],.room .practice-main:has(#la:target) a[href="#la"],.room .practice-main:has(#si:target) a[href="#si"],.room .practice-main:has(#re:target) a[href="#re"],.room .practice-main:has(#chromatic:target) a[href="#chromatic"]{background:var(--leaf);border-color:var(--leaf);color:white}
+@media(max-width:520px){
+.room .room-bar a{padding:6px 9px}
+#vocal>nav{flex-wrap:wrap}
+#vocal #q{flex:1 0 100%}
+#vocal #f{width:auto;flex:1}
+#vocal #online,#vocal #f{height:36px;padding:0 14px}
+}
+
+
+
+/* Compact score cards */
+.room #favorites:not(:has(.song-entry:not([hidden]))){display:none}
+.room .rail .sidebar-home{font-weight:600}
+.room .tuning-section .section-heading{margin-bottom:14px}
+.room .tuning-section .tuning-heading-name{display:inline-block;margin:0 0 0 12px;font-size:14px;letter-spacing:0;font-weight:400}
+.room .tuning-section{margin-top:28px}
+.room .song-grid:not(#favorite-list) .song-card,#vocal section{padding:19px 20px;min-height:158px}
+.room .song-grid:not(#favorite-list) h3,#vocal .song{font-size:20px;line-height:1.4;margin:0 0 7px;overflow-wrap:anywhere}
+.room .song-grid:not(#favorite-list) h3{padding-right:67px}
+.room .song-grid:not(#favorite-list) .song-card p{color:#657568;font-size:13px;margin:0 0 16px}
+.room .song-grid:not(#favorite-list) .card-meta{font-size:12px;color:#657568;align-items:center;flex-wrap:wrap}
+.room .card-meta span:last-child{margin-left:auto;white-space:nowrap}
+.room .song-grid:not(#favorite-list) .favorite-button{top:18px;right:15px}
+#vocal section small{order:1;font-size:13px;color:#657568;letter-spacing:0;margin-bottom:12px}
+#vocal section footer{order:2;padding-top:10px}
+.room .guide{font-size:14px;color:#526954;margin:0 0 16px;padding:0 4px}
+.room .guide summary{cursor:pointer;width:fit-content;font-weight:600}
+.room .guide p{margin:8px 0}
+.room .guide summary:hover{color:#20392a}
+.room .practice-main section h2{margin:0 0 4px}
+@media(max-width:740px){
+.room .song-grid:not(#favorite-list) .song-card,#vocal section{padding:16px;min-height:138px}
+.room .song-grid:not(#favorite-list) h3,#vocal .song{font-size:18px}
+.room .song-grid:not(#favorite-list) .favorite-button{top:14px;right:12px}
+}
+
+#vocal .song{padding-right:68px}
+#vocal section p{color:#657568;font-size:13px;margin:0 0 16px}
+#vocal section>button{position:absolute;top:18px;right:15px;border-radius:20px;padding:5px 11px;font-size:12px;line-height:1.6;border:1px solid transparent}
+#vocal section>.import{border-color:#cfddcd;background:#f4f8f1}
+#vocal section>.import:hover{background:#e1ebdc}
+#vocal section footer{padding-top:12px;color:#657568;font-size:12px;gap:8px}
+#vocal footer span{white-space:nowrap;pointer-events:none}
+#vocal footer .sources{display:flex;gap:10px;margin-left:auto}
+#vocal footer .sources a{padding:0}
+#vocal footer .sources+span{border-left:1px solid #dce2d9;padding-left:9px}
+@media(max-width:740px){#vocal section>button{top:14px;right:12px}}
+.room:has(.shelf){--leaf:#83502d;--mist:#f5e9d7}
+.room:has(.practice-main){--leaf:#345969;--mist:#e1ebed}
+.room .room-bar h1{color:var(--leaf)}
+.room .rail nav a.active .tuning-name,.room .rail nav a.active small{color:white}
+.room .rail a.active,.room .rail button.on{background:var(--leaf)}
+.room .practice-top nav a{color:var(--leaf)}
+.room .practice-main .diagram{cursor:zoom-in}
+.room .song-entry .song-card:hover,#vocal section:hover{transform:none;border-color:var(--leaf)}
+.room .rail a,.room .rail button{transition:none}
+.room .room-bar a:first-child{color:#28513f}
+.new-song,.new-song-dialog button{border:1px solid var(--leaf);border-radius:8px;background:var(--leaf);color:white;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}
+.new-song-dialog{width:min(430px,calc(100vw - 24px));border:1px solid #d9dfd2;border-radius:14px;padding:22px;background:#fffefa;color:#22352c;max-height:90dvh}
+.new-song-dialog::backdrop{background:#20352c68}
+.new-song-dialog h2{margin:0 0 12px}
+.new-song-dialog label{display:grid;gap:4px;margin:0 0 10px;font-size:14px}
+.new-song-dialog input{width:100%;min-width:0;background:white;border:1px solid #d9dfd2;border-radius:6px;padding:7px;font:inherit}
+.new-song-dialog footer{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:10px 0}
+.new-song-dialog footer button[type=button]{background:white;color:var(--leaf)}
+.new-song-dialog p{font-size:13px;margin:6px 0}
+</style></head><body class="room"><main class="practice-main"><div class="practice-top"><header class="room-bar"><a href="/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-.16em;margin-right:5px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>返回首页</a><h1>练习</h1><span></span></header><nav aria-label="练习分类"><a href="#mi">Mi 指型</a><a href="#sol">Sol 指型</a><a href="#la">La 指型</a><a href="#si">Si 指型</a><a href="#re">Re 指型</a><a href="#chromatic">半音爬格子</a></nav></div><details class="guide"><summary>读图说明</summary><p>标准调弦 E A D G B E（六弦 → 一弦）· C 大调示例</p><p class="muted">图中一弦在最上方、六弦在最下方，向右品数增大。圆点内为唱名 / 音名，棕色为根音 Do / C；音阶图中的数字品位不是左手指号。</p></details><section id="mi"><h2>Mi 指型</h2><a href="mi.svg" target="_blank" class="diagram"><img src="mi.svg" alt="C大调 · Mi 指型，一弦在上、六弦在下"></a><a href="mi-12.svg" target="_blank" class="diagram"><img src="mi-12.svg" alt="C大调 · Mi 指型 · 十二品，一弦在上、六弦在下"></a></section><section id="sol"><h2>Sol 指型</h2><a href="sol.svg" target="_blank" class="diagram"><img src="sol.svg" alt="C大调 · Sol 指型，一弦在上、六弦在下"></a></section><section id="la"><h2>La 指型</h2><a href="la.svg" target="_blank" class="diagram"><img src="la.svg" alt="C大调 · La 指型，一弦在上、六弦在下"></a></section><section id="si"><h2>Si 指型</h2><a href="si.svg" target="_blank" class="diagram"><img src="si.svg" alt="C大调 · Si 指型，一弦在上、六弦在下"></a></section><section id="re"><h2>Re 指型</h2><a href="re.svg" target="_blank" class="diagram"><img src="re.svg" alt="C大调 · Re 指型，一弦在上、六弦在下"></a></section><section id="chromatic"><h2>半音爬格子</h2><p>从第五把位开始：食指 1、中指 2、无名指 3、小指 4，分别对应 5、6、7、8 品。</p><a class="diagram" href="chromatic.svg" target="_blank"><img src="chromatic.svg" alt="第五至第八品，六根弦的四指练习图"></a></section><footer>音阶指型命名参考：<a href="https://iyamusic.com/article/71" target="_blank">哎呀音乐 · 张雄关五种指型教学</a></footer></main><div class="practice-beat"><div class="metronome-controls" role="group" aria-label="节拍器">
+<div class="metro-row"><button id="metro-toggle" type="button" aria-pressed="false">▶ 节拍器</button><label for="metro-bpm">速度</label><input id="metro-bpm" type="number" min="30" max="240" step="1" value="100" inputmode="numeric" aria-label="节拍器速度 BPM"><span>BPM</span><input id="metro-tempo" type="range" min="30" max="240" step="1" value="100" aria-label="节拍器速度滑块"><span id="metro-light" aria-hidden="true"></span><span id="metro-status" role="status">已停止</span></div>
+<div class="metro-row"><label for="metro-meter">拍号</label><select id="metro-meter" title="拍号：6/8 的 BPM 按附点四分音符计" aria-label="拍号"><option value="4/4">4/4</option><option value="3/4">3/4</option><option value="2/4">2/4</option><option value="6/8">6/8</option></select><label for="metro-sound">音色</label><select id="metro-sound"><option value="drums">架子鼓</option><option value="click">提示音</option></select><div id="metro-beats" aria-label="小节拍数"></div></div>
+<div class="metro-row"><label for="metro-volume">音量</label><input id="metro-volume" type="range" min="0" max="100" step="1" value="60"><output id="metro-volume-value" for="metro-volume">60%</output><span class="metro-sound-note">底鼓 · 军鼓 · 踩镲 / 离线合成</span></div><p id="metro-hint"></p></div></div><script src="/练习资源/metronome.js" defer></script></body></html>

@@ -1,0 +1,387 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>吉他练习室</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:auto;max-width:1240px;padding:0 4vw 56px;background:#f5f4ee;color:#22352c;font:15px/1.6 Inter,"Microsoft YaHei",sans-serif}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:none}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #be6d3f;outline-offset:3px}
+h1{margin:0;line-height:1.22;letter-spacing:-.035em}
+.doors,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+section{border:1px solid #dce1d6;background:#fffefa;border-radius:9px;transition:transform .18s,box-shadow .18s,border-color .18s}
+section:hover{transform:translateY(-3px);box-shadow:0 9px 26px #293a2b0d;border-color:#b8c4b4}
+header,nav,aside button,h2,footer{display:flex;align-items:center;gap:12px}
+header{padding:20px 0;border-bottom:1px solid #d8ddd3;justify-content:space-between;font-size:14px}
+header h1{font-size:25px}header a:last-child{color:#637367;font-size:13px}
+nav{margin:24px 0}nav>*{min-width:0;font-size:14px}input,select,nav button{height:42px;border:1px solid #ccd6c8;padding:0 14px;border-radius:6px;background:#fffefa}input{flex:1}nav button,.read{background:#315641;color:white}#count,h2 span,aside span{font-size:13px;color:#738072;font-weight:400}
+#layout{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px}
+aside{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;align-self:start}
+aside button{background:none;width:100%;justify-content:space-between;padding:9px 12px;border-radius:6px;white-space:nowrap;font-size:14px}aside button.on,aside button:hover,.import{background:#e2e9dd;color:#264f36}
+h2{margin:0 0 14px;font-size:20px}.grid+h2{margin-top:32px}
+section{position:relative;display:flex;flex-direction:column;padding:20px;min-height:170px}
+small{color:#957553;font-size:12px;letter-spacing:.05em}
+.song{display:block;font-size:21px;font-weight:700;overflow-wrap:anywhere;line-height:1.42;margin:12px 0 20px}
+.song:after{content:"";position:absolute;inset:0}
+footer{margin-top:auto;padding-top:12px;border-top:1px solid #e3e6de;font-size:13px;color:#5a7062;flex-wrap:wrap;gap:8px}
+footer>*{position:relative}footer button{margin-left:auto;border-radius:5px;padding:5px 12px}footer button:hover,nav button:hover{filter:brightness(.92)}footer a:hover,header a:hover{text-decoration:underline}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){
+#layout{display:block}aside{display:flex;position:static;margin-bottom:18px}aside button{width:auto;gap:6px}nav{margin:16px 0;gap:6px}nav>*{font-size:13px;padding:0 6px}#count{display:none}select{width:90px}section{padding:15px;min-height:145px}.song{font-size:18px}.grid{gap:10px}
+}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+<style id="room-layout">.room{max-width:1240px;margin:auto;padding:0 4vw 56px;background:#f5f4ee;color:#22352c;font:15px/1.6 Inter,"Microsoft YaHei",sans-serif}
+.room .room-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;height:72px;border-bottom:1px solid #d8ddd3;padding:0;font-size:14px}
+.room .room-bar h1{font-size:25px;margin:0;line-height:1.2;letter-spacing:-.035em}
+.room-bar>a:first-child{justify-self:start;font-weight:700}
+.room .room-bar>:last-child{justify-self:end;font-size:13px;color:#637367}
+.room-bar a:hover{text-decoration:underline}
+.room #layout,.room .shelf{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px}
+.room .shelf>.site-content{margin:0;padding:0;min-width:0}
+.room .site-content>.container{padding:0}
+.room .rail{position:sticky;top:14px;inset-inline:auto;bottom:auto;align-self:start;width:100%;padding:0;max-height:calc(100vh - 28px);overflow:auto;background:none;border:0;box-shadow:none;transform:none;z-index:1}
+.room .rail a,.room .rail button{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;gap:6px;border-radius:6px;margin:0;font-size:14px}
+.room .rail :is(a,button):hover{background:var(--mist);color:var(--leaf)}
+.room .rail nav a:not(.active):hover :is(.tuning-name,.tuning-notes,small){color:var(--leaf)}
+.room .rail p{margin:16px 12px 6px}
+.room .rail p small{display:inline;margin-left:8px}
+.room .shelf{grid-template-columns:230px minmax(0,1fr)}
+.room .rail nav a>span{display:flex;flex-direction:column;gap:2px}
+.room .rail nav a .tuning-name{font-size:13px;white-space:nowrap;letter-spacing:normal;color:#647465}
+.room .rail nav a .tuning-notes{order:-1;font:600 17px/1.35 Consolas,monospace;white-space:nowrap;letter-spacing:.025em}
+.room .rail a small{margin:0}
+.room .site-toolbar,.room .practice-top nav,#vocal>nav{position:relative;inset:auto;height:auto;margin:24px 0;padding:0;border:0;display:flex;gap:12px;align-items:center;background:none}
+.room .site-toolbar .search{flex:1;min-width:0}
+.room .search input,#vocal input,#vocal select{height:42px;border-color:#d6dcd1;font-size:14px;border-radius:5px;padding:0 14px;background:#fffefa}
+.room #save-status:empty{display:none}
+.room #global-results{top:46px;left:0;right:0}
+.room .library,.room .group-hero{margin:0;padding:0}
+.room .library>.section-heading,.room .group-hero .intro,.room .group-hero .eyebrow,.room #search-status:empty{display:none}
+.room .group-hero h1{font-size:22px;margin:0 0 17px;line-height:1.6}
+.room .favorites-section{padding:0 0 16px;margin-bottom:22px}
+.room #favorite-empty{margin:0}
+.room .favorites-section:has(#favorite-list:empty) .section-heading{margin-bottom:6px}
+.room .favorites-section:has(#favorite-list:empty) .section-heading span{display:none}
+.room .tuning-section:first-of-type{margin:0}
+.room .song-grid,#vocal .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.room .song-entry>.song-card,#vocal section{min-height:204px;padding:23px;background:#fffefa;border:1px solid #e0e3d9;border-radius:8px}
+.room .song-entry>.song-card>.song-number{padding-right:60px}
+.room .song-entry h3,#vocal .song{font-size:22px;line-height:1.4;margin:15px 0 8px}
+#vocal .song{margin-bottom:20px}
+#vocal small{font-size:11px;letter-spacing:.1em;color:#9a7a59}
+#vocal h2{font-size:19px;font-weight:600;margin-bottom:17px}
+#vocal footer{border-color:#eceee5}
+.room .practice-main{max-width:none;padding:0;margin:0}
+.room .practice-top{padding:0;border:0}
+.room .practice-top nav{flex-wrap:nowrap;overflow:auto;margin:0;padding:20px 0;gap:8px}
+.room .practice-top nav a{white-space:nowrap;padding:9px 14px}
+.room .practice-top nav a:hover{background:#d8e2d1}
+.room .practice-main section{background:#fffefa;border:1px solid #e0e3d9;padding:23px;border-radius:8px;margin:0 0 16px;scroll-margin-top:165px}
+.room .practice-main section p{margin:6px 0}
+.room .practice-main section h2{margin:0 0 8px;font-size:22px}
+.room .practice-main .eyebrow{color:#9a7a59}
+.room .practice-main .diagram{border:0;padding:0;margin:14px 0}
+.room .practice-beat{border:1px solid #d8ddd3;border-radius:8px}
+@media(max-width:1000px){.room .song-grid,#vocal .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){
+.room #layout,.room .shelf{display:block}
+.room .rail{position:static;display:flex;align-items:center;overflow:auto;margin-bottom:18px;gap:4px}
+.room .rail nav{display:flex;align-items:center}
+.room .rail a,.room .rail button{white-space:nowrap;flex:none;width:auto;padding:8px 10px}
+.room .rail p{display:none}
+.room .room-bar{height:60px;font-size:13px}
+.room .room-bar h1{font-size:22px}
+.room .room-bar>:last-child{font-size:12px}
+.room .site-toolbar,#vocal>nav{margin:16px 0;gap:6px}
+.room .search input,#vocal input,#vocal select{font-size:13px;padding:0 6px}
+.room .song-grid,#vocal .grid{gap:10px}
+.room .practice-main section,.room .song-entry>.song-card,#vocal section{padding:16px;min-height:0}
+.room .song-entry h3,#vocal .song{font-size:19px}
+.room .practice-top nav{padding:14px 0}
+}
+@media(max-width:520px){.room .song-grid,#vocal .grid{grid-template-columns:1fr}}
+
+/* Navigation and controls */
+.room{--leaf:#29543f;--mist:#e4ece0;--edge:#d4ddcf}
+.room :is(.room-bar a,.rail a,.rail button,.practice-top nav a,.favorite-button,#online,#vocal footer button){transition:color .16s,background-color .16s,border-color .16s,box-shadow .16s}
+.room .room-bar a,.room .practice-top nav a{padding:7px 13px;background:#fffefa;border:1px solid var(--edge);border-radius:9px;color:var(--leaf);font-weight:500;text-decoration:none}
+.room .room-bar a:hover,.room .practice-top nav a:hover{background:var(--mist);border-color:#b0c5b1}
+.room .room-bar a:last-child{background:transparent;border-color:transparent}
+.room .room-bar a:last-child:hover{background:var(--mist)}
+.room .door,.room .song-entry>.song-card,#vocal section,.room .practice-main section{border-radius:13px;box-shadow:0 2px 5px #22352c04}
+.room .door:hover,.room .song-entry>.song-card:hover,#vocal section:hover{border-color:#b5c8b3;box-shadow:0 7px 20px #243e3010}
+.room .rail :is(a,button),.room .door svg{border-radius:9px}
+.room .rail :is(a.active,button.on){background:var(--leaf);color:white}
+.room .rail a.active{transition:none}.room .rail nav a.active .tuning-notes{color:white}
+.room .rail a.active :is(.tuning-name,small),.room .rail button.on span{color:#e9f2e4}
+.room .search input,#vocal #q{padding-left:40px;background:#fffefa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667868' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") 14px center/17px no-repeat;border-radius:10px}
+.room .search input:focus,#vocal #q:focus,#vocal #f:focus{border-color:#6c9576;outline:none;box-shadow:0 0 0 3px #58846121}
+#vocal #f,#vocal #online,#vocal footer button,.room .practice-beat #metro-toggle{border-radius:9px}
+#vocal #online,#vocal .read{background:var(--leaf);color:white;border-color:transparent}
+#vocal footer button{padding:6px 14px;font-size:13px;font-weight:500}
+#vocal .import{background:var(--mist);color:var(--leaf)}
+#vocal #online:hover,#vocal .read:hover{background:#1d412f;filter:none}
+#vocal footer a{color:#45664f;padding:4px 0}
+.room .song-entry .favorite-button{border-radius:20px;padding:5px 11px;font-size:12px;background:#faf9f3;border-color:#e4e1d5;color:#74603c}
+.room .song-entry .favorite-button:hover,.room .song-entry .favorite-button[aria-pressed=true]{background:#f6e8c6;border-color:#e7cf97;color:#795219}
+.room .practice-main:has(#mi:target) a[href="#mi"],.room .practice-main:has(#sol:target) a[href="#sol"],.room .practice-main:has(#la:target) a[href="#la"],.room .practice-main:has(#si:target) a[href="#si"],.room .practice-main:has(#re:target) a[href="#re"],.room .practice-main:has(#chromatic:target) a[href="#chromatic"]{background:var(--leaf);border-color:var(--leaf);color:white}
+@media(max-width:520px){
+.room .room-bar a{padding:6px 9px}
+#vocal>nav{flex-wrap:wrap}
+#vocal #q{flex:1 0 100%}
+#vocal #f{width:auto;flex:1}
+#vocal #online,#vocal #f{height:36px;padding:0 14px}
+}
+
+
+
+/* Compact score cards */
+.room #favorites:not(:has(.song-entry:not([hidden]))){display:none}
+.room .rail .sidebar-home{font-weight:600}
+.room .tuning-section .section-heading{margin-bottom:14px}
+.room .tuning-section .tuning-heading-name{display:inline-block;margin:0 0 0 12px;font-size:14px;letter-spacing:0;font-weight:400}
+.room .tuning-section{margin-top:28px}
+.room .song-grid:not(#favorite-list) .song-card,#vocal section{padding:19px 20px;min-height:158px}
+.room .song-grid:not(#favorite-list) h3,#vocal .song{font-size:20px;line-height:1.4;margin:0 0 7px;overflow-wrap:anywhere}
+.room .song-grid:not(#favorite-list) h3{padding-right:67px}
+.room .song-grid:not(#favorite-list) .song-card p{color:#657568;font-size:13px;margin:0 0 16px}
+.room .song-grid:not(#favorite-list) .card-meta{font-size:12px;color:#657568;align-items:center;flex-wrap:wrap}
+.room .card-meta span:last-child{margin-left:auto;white-space:nowrap}
+.room .song-grid:not(#favorite-list) .favorite-button{top:18px;right:15px}
+#vocal section small{order:1;font-size:13px;color:#657568;letter-spacing:0;margin-bottom:12px}
+#vocal section footer{order:2;padding-top:10px}
+.room .guide{font-size:14px;color:#526954;margin:0 0 16px;padding:0 4px}
+.room .guide summary{cursor:pointer;width:fit-content;font-weight:600}
+.room .guide p{margin:8px 0}
+.room .guide summary:hover{color:#20392a}
+.room .practice-main section h2{margin:0 0 4px}
+@media(max-width:740px){
+.room .song-grid:not(#favorite-list) .song-card,#vocal section{padding:16px;min-height:138px}
+.room .song-grid:not(#favorite-list) h3,#vocal .song{font-size:18px}
+.room .song-grid:not(#favorite-list) .favorite-button{top:14px;right:12px}
+}
+
+#vocal .song{padding-right:68px}
+#vocal section p{color:#657568;font-size:13px;margin:0 0 16px}
+#vocal section>button{position:absolute;top:18px;right:15px;border-radius:20px;padding:5px 11px;font-size:12px;line-height:1.6;border:1px solid transparent}
+#vocal section>.import{border-color:#cfddcd;background:#f4f8f1}
+#vocal section>.import:hover{background:#e1ebdc}
+#vocal section footer{padding-top:12px;color:#657568;font-size:12px;gap:8px}
+#vocal footer span{white-space:nowrap;pointer-events:none}
+#vocal footer .sources{display:flex;gap:10px;margin-left:auto}
+#vocal footer .sources a{padding:0}
+#vocal footer .sources+span{border-left:1px solid #dce2d9;padding-left:9px}
+@media(max-width:740px){#vocal section>button{top:14px;right:12px}}
+.room:has(.shelf){--leaf:#83502d;--mist:#f5e9d7}
+.room:has(.practice-main){--leaf:#345969;--mist:#e1ebed}
+.room .room-bar h1{color:var(--leaf)}
+.room .rail nav a.active .tuning-name,.room .rail nav a.active small{color:white}
+.room .rail a.active,.room .rail button.on{background:var(--leaf)}
+.room .practice-top nav a{color:var(--leaf)}
+.room .practice-main .diagram{cursor:zoom-in}
+.room .song-entry .song-card:hover,#vocal section:hover{transform:none;border-color:var(--leaf)}
+.room .rail a,.room .rail button{transition:none}
+.room .room-bar a:first-child{color:#28513f}
+.new-song,.new-song-dialog button{border:1px solid var(--leaf);border-radius:8px;background:var(--leaf);color:white;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}
+.new-song-dialog{width:min(430px,calc(100vw - 24px));border:1px solid #d9dfd2;border-radius:14px;padding:22px;background:#fffefa;color:#22352c;max-height:90dvh}
+.new-song-dialog::backdrop{background:#20352c68}
+.new-song-dialog h2{margin:0 0 12px}
+.new-song-dialog label{display:grid;gap:4px;margin:0 0 10px;font-size:14px}
+.new-song-dialog input{width:100%;min-width:0;background:white;border:1px solid #d9dfd2;border-radius:6px;padding:7px;font:inherit}
+.new-song-dialog footer{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:10px 0}
+.new-song-dialog footer button[type=button]{background:white;color:var(--leaf)}
+.new-song-dialog p{font-size:13px;margin:6px 0}
+</style><style>
+body:has(#lobby:not([hidden])){padding-bottom:0;background:radial-gradient(ellipse at 50% 30%,#fffdf6,transparent 75%),#f4f3eb}
+#lobby{max-width:1060px;min-height:100svh;display:flex;flex-direction:column;justify-content:center;margin:auto;padding:44px 0 9vh}
+#lobby h1{display:flex;align-items:center;gap:16px;margin:0 0 38px;font-size:clamp(32px,3.55vw,48px);letter-spacing:.025em;color:#203d32}
+#lobby h1 svg{width:1.13em;height:1.22em}
+#lobby .strings{flex:1;height:56px;margin-left:22px;width:0}
+.doors{gap:clamp(16px,2vw,26px)}
+#lobby .door{--ink:#265746;--wash:#dfebdf;display:grid;grid-template-columns:1fr;align-items:center;background:#fffef9;overflow:hidden;padding:0 0 25px;border:1px solid #223e301a;border-radius:19px;box-shadow:0 3px 5px #30382404,0 14px 32px -18px #253c2840;transition:none}
+#lobby .door:nth-child(2){--ink:#894d2b;--wash:#f6e7d1}
+#lobby .door:nth-child(3){--ink:#345667;--wash:#e1ebed}
+#lobby .door svg{grid-column:1/-1;width:100%;aspect-ratio:320/226;display:block;margin:0 0 21px;background:var(--wash);border-radius:0;color:var(--ink)}
+#lobby strong,#lobby span{text-align:center}
+#lobby strong{font-size:28px;letter-spacing:.05em;line-height:1.45}
+#lobby span{color:#6d796f;font-size:14px;margin-top:3px}
+#lobby .door:is(:focus-visible,:hover){border-color:var(--ink);box-shadow:0 18px 36px -15px #253c2836}
+#lobby .door:active{transform:none;box-shadow:0 2px 7px #203d321a}
+@media(max-width:740px){
+.doors{grid-template-columns:1fr;gap:14px}
+#lobby{max-width:500px;padding:32px 0 6vh}
+#lobby h1{gap:10px;margin-bottom:25px;font-size:clamp(26px,6.7vw,32px)}
+#lobby .strings{margin-left:3px;height:34px}
+#lobby .door{grid-template-columns:38% 1fr;padding:0;border-radius:15px}
+#lobby .door svg{grid-area:1/1/3/2;height:100%;min-height:clamp(108px,29vw,138px);margin:0}
+#lobby strong,#lobby span{text-align:left;margin-left:clamp(12px,4vw,22px)}
+#lobby strong{align-self:end;font-size:22px}
+#lobby span{align-self:start;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#lobby .door:is(:focus-visible,:hover){transform:none}}
+</style>
+<body class="room"><div id="lobby" hidden><script>document.currentScript.parentElement.hidden=new URLSearchParams(location.search).get("view")==="vocal"</script>
+<h1><svg viewBox="0 0 54 58" aria-hidden="true"><path fill="#28513f" d="M27 55C18 55 2 25 2 15 2-2 52-2 52 15c0 10-16 40-25 40"/><circle cx="27" cy="23" r="10" fill="none" stroke="#f0d596" stroke-width="2"/><path d="M23 7v32m4-32v35m4-35v32" stroke="#fffdeb" stroke-width="1.45"/></svg>吉他练习室<svg class="strings" viewBox="0 0 620 52" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#a9b9a6" stroke-width="1" opacity=".65"><path d="M0 15C240 15 265 68 400 26S540 6 620 10"/><path d="M0 19C240 19 265 58 400 26S540 14 620 16"/><path d="M0 23C240 23 265 48 400 26S540 22 620 22"/><path d="M0 27C240 27 265 38 400 26S540 30 620 28"/><path d="M0 31C240 31 265 28 400 26S540 38 620 34"/><path d="M0 35C240 35 265 18 400 26S540 46 620 40"/></g></svg></h1>
+<div class="doors">
+<a class="door" href="?view=vocal">
+<svg viewBox="0 0 320 226" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<circle cx="160" cy="111" r="83" fill="#faf3d5"/>
+ <path d="M0 126Q75 95 153 155T320 109V226H0Z" fill="#9dbea2" opacity=".4"/>
+ <path d="M0 147Q55 192 175 157T320 141V226H0Z" fill="#9dbea2" opacity=".48"/>
+ <path d="M0 176Q85 152 173 180T320 172V226H0Z" fill="#9dbea2" opacity=".82"/>
+ <path d="M79 38q0 10 9 11-9 1-9 11-1-10-9-11 8-1 9-11M251 113q0 8 7 9-7 1-7 9-1-8-7-9 6-1 7-9" fill="currentColor"/><circle cx="65" cy="63" r="2" fill="currentColor"/>
+<g transform="rotate(-10 160 110)" stroke="#233f36" stroke-width="3" stroke-linejoin="round">
+<path fill="#25483c" d="M155 154h10v47h-10z"/><path fill="#dfad61" d="M151 159h18v15h-18z"/>
+<path d="M111 95v15a49 49 0 0 0 98 0V95h-9v14a40 40 0 0 1-80 0V95z" fill="#f7e8c5"/>
+<rect x="125" y="33" width="70" height="111" rx="34" fill="#f8e8c6"/>
+<rect x="131" y="39" width="58" height="99" rx="29" fill="#315747" stroke="none"/>
+<path d="M160 38v99M132 60h56m-58 11h60m-60 11h60m-60 11h60m-60 11h60m-57 11h54" stroke="#f8e8c6" stroke-width="5"/>
+<rect x="154" y="35" width="12" height="105" rx="6" fill="#f6dfad" stroke="none"/>
+<g fill="#e5aa5e"><circle cx="118" cy="99" r="8"/><circle cx="202" cy="99" r="8"/></g></g>
+<ellipse cx="174" cy="202" rx="56" ry="6" fill="#315747" opacity=".23"/><path d="M135 201q4-16 39-16t39 16z" fill="#25483c"/><path d="M142 197q13-10 32-9" stroke="#efd5a4" stroke-width="2" fill="none"/>
+<path d="M68 91v13m8-23v31m8-38v44m8-34v23m132-31v22m8-32v41m8-34v26m8-20v13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+</svg><strong>弹唱</strong><span>按歌手选曲</span></a>
+<a class="door" href="/finger/index.html">
+<svg viewBox="0 0 320 226" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<circle cx="160" cy="111" r="83" fill="#fff4d4"/>
+ <path d="M0 126Q75 95 153 155T320 109V226H0Z" fill="#dd9c68" opacity=".4"/>
+ <path d="M0 147Q55 192 175 157T320 141V226H0Z" fill="#dd9c68" opacity=".48"/>
+ <path d="M0 176Q85 152 173 180T320 172V226H0Z" fill="#dd9c68" opacity=".82"/>
+ <path d="M79 38q0 10 9 11-9 1-9 11-1-10-9-11 8-1 9-11M251 113q0 8 7 9-7 1-7 9-1-8-7-9 6-1 7-9" fill="currentColor"/><circle cx="65" cy="63" r="2" fill="currentColor"/>
+<ellipse cx="150" cy="206" rx="74" ry="6" fill="#874c31" opacity=".27"/>
+<g transform="translate(167 107) rotate(34)" stroke="#57351f" stroke-linejoin="round">
+<path id="body-shape" d="M0-18C-30-26-47-8-36 13Q-28 30-41 41C-71 78-39 105 0 105S71 78 41 41Q28 30 36 13C47-8 30-26 0-18Z" fill="#80442b" stroke-width="2"/>
+<g transform="translate(-5 -3)">
+
+<path d="M0-18C-30-26-47-8-36 13Q-28 30-41 41C-71 78-39 105 0 105S71 78 41 41Q28 30 36 13C47-8 30-26 0-18Z" fill="#f2b760" stroke="#65391d" stroke-width="3"/>
+<path d="M-29 1Q-33 7-29 15M-42 54Q-56 85-16 96" stroke="#ffe0a1" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M18 18q24 31 0 38l-9-5q17-14 9-33" fill="#894626" stroke="none"/>
+<circle cy="29" r="19" fill="#ffe3ad" stroke-width="2"/><circle cy="29" r="15" fill="#392d23"/>
+<path d="M-16 65h32v9h-32z" fill="#47312a"/><path d="M-10 68h20" stroke="#ffe8bb" stroke-width="2"/>
+<path d="M-7-70h14L10 9h-20z" fill="#583b2e" stroke-width="2"/>
+<path d="M-7-69l-4-27h22L7-69z" fill="#8d4b2d" stroke-width="2"/>
+<path d="M-16-92h6m-6 8h6m-6 8h6m20-16h6m-6 8h6m-6 8h6" stroke-width="4" stroke-linecap="round"/>
+<path d="M-7-66h14m-14 11h14m-14 10h14m-14 9h14m-14 8h14m-14 7h14m-14 7h14m-14 6h14m-14 6h14m-14 5h14" stroke="#dfb885" stroke-width="1.2"/>
+<path d="M-5-69V68M-3-69V68M-1-69V68M1-69V68M3-69V68M5-69V68" stroke="#ffedc6" stroke-width=".6"/>
+</g></g></svg><strong>指弹</strong><span>按调弦选曲</span></a>
+<a class="door" href="/finger/practice/index.html">
+<svg viewBox="0 0 320 226" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<circle cx="160" cy="111" r="83" fill="#fff7de"/>
+ <path d="M0 126Q75 95 153 155T320 109V226H0Z" fill="#8ab1b5" opacity=".4"/>
+ <path d="M0 147Q55 192 175 157T320 141V226H0Z" fill="#8ab1b5" opacity=".48"/>
+ <path d="M0 176Q85 152 173 180T320 172V226H0Z" fill="#8ab1b5" opacity=".82"/>
+ <path d="M79 38q0 10 9 11-9 1-9 11-1-10-9-11 8-1 9-11M251 113q0 8 7 9-7 1-7 9-1-8-7-9 6-1 7-9" fill="currentColor"/><circle cx="65" cy="63" r="2" fill="currentColor"/>
+<ellipse cx="161" cy="199" rx="79" ry="7" fill="#223c45" opacity=".23"/>
+<g stroke="#223f49" stroke-width="3" stroke-linejoin="round">
+<path d="M104 182l35-145h40l39 145z" fill="#325365"/>
+<path d="M104 182l35-145h30l35 145z" fill="#56818a"/>
+<path d="M118 163l27-117h18l27 117z" fill="#f8ebcf"/>
+<path d="M137 38v-7h43v7zM100 181h121v12H100z" fill="#28434e"/>
+<path d="M154 53v96m-6-88h12m-8 8h5m-11 8h16m-11 8h6m-13 8h20m-14 8h8m-16 8h24m-17 8h10m-19 8h28m-20 8h12" stroke-width="1.7"/>
+<path d="M154 155l63-112" stroke-width="5" stroke-linecap="round"/>
+<path d="M190 72l19 11-13 23-19-11z" fill="#e6a451"/>
+<circle cx="154" cy="155" r="9" fill="#eab46c"/><circle cx="154" cy="155" r="3" fill="#223f49"/>
+<path d="M212 158h12m1-5v10" stroke-width="5" stroke-linecap="round"/>
+<path d="M82 105Q93 67 121 50M208 47q22 14 32 44" stroke-dasharray="2 6" fill="none" stroke-width="2"/>
+</g></svg><strong>练习</strong><span>指板与音阶</span></a>
+</div></div>
+<div id="vocal" hidden>
+<header class="room-bar"><a href="吉他练习室.html"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-.16em;margin-right:5px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>返回首页</a><h1>弹唱</h1><div data-new-song="弹唱"></div></header>
+<nav><input id=q type=search placeholder="搜索曲名、歌手或调性" aria-label="搜索"><select id=f aria-label="筛选"><option>全部来源</option><option>有本地谱</option><option>谱和视频</option></select><button id="online">在线搜谱</button></nav>
+<div id="layout"><aside class="rail"></aside><main></main></div>
+</div>
+<script src="练习资源/library.js"></script><script src="练习资源/new-song.js" defer></script>
+<script>const data=[],qs=document.querySelector('#q'),fs=document.querySelector('#f'),list=document.querySelector('main');
+const $=s=>document.querySelector(s),side=$('aside');
+const vocal=new URLSearchParams(location.search).get('view')==='vocal';
+$('#lobby').hidden=vocal;
+$('#vocal').hidden=!vocal;
+if(vocal){
+document.title='弹唱 · 吉他练习室';
+let group='',stored=new Set();
+const details=new Map(),pdfCounts=new Map();
+async function getDetails(id){
+ const r=await fetch('/library-read?id='+encodeURIComponent(id));
+ if(!r.ok)throw Error('无法读取谱页');
+ const paths=await r.json();
+ const info={...Library.settings(paths),pages:0};
+ for(const path of paths){
+  if(!/\.pdf$/i.test(path)){info.pages++;continue}
+  if(!pdfCounts.has(path)){
+   const response=await fetch(path);
+   if(!response.ok)throw Error('无法读取 PDF');
+   const doc=await Library.openPDF(await response.blob());
+   pdfCounts.set(path,doc.numPages);
+   await doc.destroy();
+  }
+  info.pages+=pdfCounts.get(path);
+ }
+ return info;
+}
+function read(i){location.href='弹唱练习.html?id='+encodeURIComponent(i.id)}
+function add(parent,tag,text,action){let el=document.createElement(tag);el.textContent=text;if(action)el.onclick=action;parent.append(el);return el}
+const norm=s=>s.toLowerCase().replaceAll(' ','');
+const items=data.filter(d=>d[2]==='弹唱').map(([name,artist,type,key,links])=>{
+ const id=type+artist+name,v=type==='弹唱';
+ if(artist==='哔哩哔哩')artist='待确认';
+ const category=v?(artist.startsWith('伍佰')?'伍佰':artist):key.trim();
+ return {name,artist,type,key,links,id,v,category};
+});
+let extra=[];
+$('#online').onclick=()=>{
+ const term=qs.value.trim();
+ if(!term){qs.placeholder='先输入歌名或歌手';qs.focus();return}
+ const query=term+' 吉他弹唱谱';
+ window.open('https://www.bing.com/search?q='+encodeURIComponent(query),'_blank','noopener,noreferrer')
+};
+function show(){
+ side.replaceChildren();list.replaceChildren();let total=0;
+ const all=[...items,...extra],groups=new Map();
+ for(const i of all){if(!groups.has(i.category))groups.set(i.category,[]);groups.get(i.category).push(i)}
+ const ordered=[...groups].sort(([,a],[,b])=>b.length-a.length);
+ const valid=i=>qs.value.trim().split(/\s+/).every(word=>norm([i.name,i.artist,details.get(i.id)?.key||i.key,i.type,i.artist+i.name].join('')).includes(norm(word)))&&['全部来源',i.v&&i.links.length>1?'谱和视频':'',!i.v||stored.has(i.id)?'有本地谱':''].includes(fs.value);
+ function option(title,n,key){let b=add(side,'button',title,()=>{group=key;show();window.scrollTo(0,0)});add(b,'span',n);b.classList.toggle('on',group===key)}
+ option('全部歌手',all.filter(valid).length,'');
+ for(const [cat,arr] of ordered){
+  const rows=arr.filter(valid).sort((a,b)=>Number(stored.has(b.id))-Number(stored.has(a.id)));if(!rows.length)continue;option(cat,rows.length,cat);if(group&&group!==cat)continue;
+  const heading=add(list,'h2',cat);add(heading,'span',rows.length+' 首');total+=rows.length;
+  const grid=add(list,'div','');grid.className='grid';
+  for(const i of rows){
+   const row=add(grid,'section','');const box=add(row,'div','');const title=add(box,'a',i.name);title.className='song';
+   const saved=i.v&&stored.has(i.id),primary=i.links.find(([label])=>label==='在线谱'||label==='文章')||i.links[0];
+   title.href=saved?'弹唱练习.html?id='+encodeURIComponent(i.id):primary[1];
+   if(i.v&&!saved){title.target='_blank';title.rel='noopener noreferrer'}
+   title.title='打开'+(saved?'本地谱':primary[0])+' · '+i.name;
+   add(box,'p',[i.artist,details.get(i.id)?.key||i.key].filter(Boolean).join(' · '));
+   const foot=add(row,'footer',''),info=details.get(i.id);
+   if(i.capo||info?.capo)add(foot,'span',i.capo?'Capo '+i.capo:info.capo);
+   const sources=add(foot,'div','');sources.className='sources';
+   if(info?.pages)add(foot,'span',info.pages+' 页');
+   for(const [label,url] of i.links){
+    const a=add(sources,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+   }
+   if(i.v){
+
+    const action=add(row,'button',saved?'练习':'＋ 导入',saved?()=>read(i):()=>Library.choose(i,'append',()=>read(i)));
+    action.className=saved?'read':'import';
+    action.title=saved?'打开本地谱，可追加或替换':'从任意文件夹多选图片和 PDF';
+   }
+  }
+ }
+ if(!total)add(list,'p',all.length?'没有匹配的曲目':'还没有曲谱，点击「新增曲子」导入。');
+}
+qs.oninput=fs.onchange=()=>{group='';show()};show();
+
+let generation=0;
+async function refresh(){
+ const current=++generation,[k,custom]=await Promise.all([Library.keys(),Library.custom().catch(()=>[])]);
+ const added=custom.filter(s=>s.type==='弹唱').map(s=>({...s,v:true,category:s.artist,links:[]}));
+ const ids=[...[...k].map(x=>x.replace(/^@disk:/,'')),...added.map(s=>s.id)];
+ const records=await Promise.all(ids.map(async id=>{
+  try{return [id,await getDetails(id)]}catch(e){console.warn(e);return [id,{}]}
+ }));
+ if(current!==generation)return;
+ extra=added;stored=new Set(ids);details.clear();
+ for(const [id,info] of records)details.set(id,info);
+ show();
+}
+window.addEventListener('pageshow',()=>refresh().catch(Library.error));
+}
+</script></html>
