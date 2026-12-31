@@ -1,15 +1,36 @@
 const Library=(()=>{
 const local=location.protocol==='http:'&&location.hostname==='127.0.0.1';
-async function api(path,options){const r=await fetch(path,options);if(!r.ok)throw Error('保存服务未响应，请重新打开启动吉他练习室。');return r.json()}
+async function api(path,options){
+ let r;
+ try{r=await fetch(path,options)}catch{
+  throw Error('无法连接本地保存服务。请重新运行「启动吉他练习室.pyw」，使用启动器打开的页面。');
+ }
+ if(!r.ok){
+  if(r.status===413)throw Error('文件过大，请分批导入。');
+  if(r.status===400)throw Error('保存请求被拒绝。请检查文件和曲名，或重新启动练习室。');
+  throw Error('本地服务未就绪或版本过旧。请使用新版启动器打开页面。');
+ }
+ return r.json()
+}
+async function checkCreate(){
+ let r;
+ try{r=await fetch('/library-custom',{cache:'no-store'})}catch{}
+ if(!r?.ok)throw Error('当前地址的服务不支持新增曲子。请使用新版启动器打开页面。');
+}
 async function autoSave(i,files,mode){
- const meta={...i,mode,files:[]};
+ if(mode==='create')await checkCreate();
+ if(files.reduce((n,f)=>n+f.size,0)>536800000)throw Error('文件过大，请分批导入。');
+ const meta={...i,mode,files:[]},payload=[];
  for(const f of files){
  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'}[f.type];
- if(!ext)throw Error('请选择图片或 PDF。');
- if(ext==='pdf'){const doc=await openPDF(f);await doc.destroy()}else (await createImageBitmap(f)).close();
- meta.files.push({size:f.size,ext})
+ if(!ext)throw Error('请选择 JPG、PNG、WebP 图片或 PDF。');
+ let bytes;
+ try{bytes=await f.arrayBuffer()}catch{throw Error('读不到文件「'+f.name+'」。请重新选择本地文件。')}
+ const snapshot=new Blob([bytes],{type:f.type});
+ if(ext==='pdf'){const doc=await openPDF(snapshot);await doc.destroy()}else (await createImageBitmap(snapshot)).close();
+ meta.files.push({size:snapshot.size,ext});payload.push(snapshot)
  }
- return await api('/library-save',{method:'POST',headers:{'X-Guitar':'1'},body:new Blob([JSON.stringify(meta)+'\n',...files])});
+ return await api('/library-save',{method:'POST',headers:{'X-Guitar':'1'},body:new Blob([JSON.stringify(meta)+'\n',...payload])});
 }
 
 const ready=Promise.resolve();
@@ -37,7 +58,7 @@ function choose(i,mode,done){
  try{if(await autoSave(i,files,mode))done()}catch(e){error(e)}finally{status.remove();buttons.forEach(b=>b.disabled=false)}};
  input.click()
 }
-return {local,keys,settings,read,choose,error,openPDF,ready,normalize,
+return {local,keys,settings,read,choose,error,openPDF,ready,normalize,checkCreate,
  create:(i,files)=>autoSave(i,normalize(files),'create'),
  custom:()=>local?api('/library-custom'):Promise.resolve([])}
 })();

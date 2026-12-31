@@ -7,17 +7,26 @@ const d=document.createElement('dialog');d.className='new-song-dialog';
 d.innerHTML=`<form><h2>新增${type}曲子</h2><label>曲名<input name="name" required maxlength="64"></label><label>${vocal?'歌手':'作者'}<input name="artist" required maxlength="64"></label><label>${vocal?'调性':'调弦'}<input name="key" maxlength="64" placeholder="选填"></label><label>Capo<input name="capo" maxlength="64" placeholder="选填，例如 3品"></label><label>曲谱图片或 PDF<input type="file" name="files" multiple required accept=".png,.jpg,.jpeg,.webp,.pdf"></label><p role="status"></p><footer><button type="button">取消</button><button type="submit">保存并打开</button></footer></form>`;
 document.body.append(d);
 const form=d.querySelector('form'),status=d.querySelector('p'),submit=form.querySelector('[type=submit]');
-host.firstChild.onclick=()=>d.showModal();
-form.querySelector('button').onclick=()=>{if(!submit.disabled)d.close()};
-d.oncancel=e=>{if(submit.disabled)e.preventDefault()};
+host.firstChild.onclick=async()=>{
+ d.showModal();
+ submit.disabled=true;
+ status.textContent='正在检查本地保存服务…';
+ try{await Library.checkCreate();status.textContent='';submit.disabled=false}
+ catch(e){
+  status.textContent=e.message;
+
+ }
+};
+form.querySelector('button').onclick=()=>{if(!form.dataset.saving)d.close()};
+d.oncancel=e=>{if(form.dataset.saving)e.preventDefault()};
 const reader=id=>'/弹唱练习.html?id='+encodeURIComponent(id);
 form.onsubmit=async e=>{
  e.preventDefault();const data=new FormData(form),i={type};
  for(const k of ['artist','name','key','capo'])i[k]=data.get(k).trim();
  if(!i.artist||!i.name){status.textContent='请填写曲名和歌手或作者';return}
- submit.disabled=true;status.textContent='正在保存…';
+ form.dataset.saving='1';submit.disabled=true;status.textContent='正在保存…';
  try{location.href=reader((await Library.create(i,data.getAll('files'))).id)}
- catch(e){status.textContent=e.message;submit.disabled=false}
+ catch(e){status.textContent=e.message;submit.disabled=false;delete form.dataset.saving}
 };
 if(vocal)return;
 const section=document.createElement('section');
