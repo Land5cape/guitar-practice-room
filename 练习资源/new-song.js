@@ -52,7 +52,7 @@ window.addEventListener('pageshow',async()=>{
    const el=document.createElement(tag);el.textContent=text;a.append(el)
   }
   if(i.capo){const foot=document.createElement('div');foot.className='card-meta';foot.textContent='Capo '+i.capo;a.append(foot)}
-  wrap.append(a);grid.append(wrap)
+  wrap.append(a);RemoveSong.attach(wrap,i.id,i.name);grid.append(wrap)
  }
  applyFilter()
 });

@@ -352,7 +352,7 @@ function show(){
    add(box,'p',[i.artist,details.get(i.id)?.key||i.key].filter(Boolean).join(' · '));
    const foot=add(row,'footer',''),info=details.get(i.id);
    if(i.capo||info?.capo)add(foot,'span',i.capo?'Capo '+i.capo:info.capo);
-   const sources=add(foot,'div','');sources.className='sources';
+   const sources=add(foot,'div','');sources.className='sources';RemoveSong.attach(sources,i.id,i.name);
    if(info?.pages)add(foot,'span',info.pages+' 页');
    for(const [label,url] of i.links){
     const a=add(sources,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer'

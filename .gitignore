@@ -3,3 +3,5 @@
 __pycache__/
 *.pyc
 *.zip
+曲库回收站/
+已移除曲目.json

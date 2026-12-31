@@ -5,9 +5,26 @@ BASE=Path(__file__).resolve().parent
 LIB=BASE
 ROOT=BASE/'弹唱谱库'
 HOME='吉他练习室.html'
-PORT=18643
-ADDR=''
-SITE=''
+PORT=18645
+ADDR='127.0.0.1:'+str(PORT)
+SITE='http://'+ADDR
+TRASH=BASE/'曲库回收站'
+def removed():
+ f=BASE/'已移除曲目.json'
+ return set(json.loads(f.read_text('utf8'))) if f.exists() else set()
+def remove_song(key):
+ with guard:
+  if key.startswith('custom-'):
+   d,record=custom()[key]
+   if d.resolve()!=d or d.parent not in (ROOT,BASE/'指弹谱库') or TRASH.resolve()!=TRASH:raise ValueError
+   TRASH.mkdir(exist_ok=True)
+   d.rename(TRASH/(d.name+'-'+uuid.uuid4().hex[:8]))
+  else:
+   if key not in dirs and not re.fullmatch('finger-[0-9]+',key):raise ValueError
+   ids=removed()|{key}
+   tmp=BASE/('removed-'+uuid.uuid4().hex+'.tmp')
+   tmp.write_text(json.dumps(sorted(ids),ensure_ascii=False),'utf8')
+   tmp.replace(BASE/'已移除曲目.json')
 songs=json.JSONDecoder().raw_decode((BASE/'弹唱练习.html').read_text('utf8').split('const songs=',1)[1])[0]
 def clean(s):return re.sub(r'[<>:"/\\|?*]','＿',s).rstrip('. ')
 dirs={i['id']:ROOT/(clean(i['artist'])+'-'+clean(i['name'])) for i in songs}
@@ -40,7 +57,8 @@ class Handler(SimpleHTTPRequestHandler):
  def do_GET(self):
   if self.headers.get('Host')!=ADDR:return self.send_error(403)
   u=url.urlsplit(self.path);p=url.unquote(u.path).lstrip('/') or HOME
-  if p=='library-status':return self.respond({'app':'guitar-room','base':str(BASE)})
+  if p=='library-status':return self.respond({'app':'guitar-room','base':str(BASE),'version':2})
+  if p=='library-removed':return self.respond(list(removed()))
   if p=='library-list':return self.respond([k for k,d in dirs.items() if (d/'当前谱页.json').is_file()])
   if p=='library-custom':return self.respond([v[1] for v in custom().values()])
   if p=='library-read':
@@ -61,9 +79,15 @@ class Handler(SimpleHTTPRequestHandler):
   if self.command!='HEAD':
    with f.open('rb') as fp:shutil.copyfileobj(fp,self.wfile)
  def do_POST(self):
-  if self.path!='/library-save' or self.headers.get('Host')!=ADDR or self.headers.get('Origin')!=SITE or self.headers.get('X-Guitar')!='1':return self.send_error(403)
+  if self.path not in ('/library-save','/library-delete') or self.headers.get('Host')!=ADDR or self.headers.get('Origin')!=SITE or self.headers.get('X-Guitar')!='1':return self.send_error(403)
   try:
    size=int(self.headers['Content-Length'])
+   if self.path=='/library-delete':
+    if not 0<size<=4096:raise ValueError
+    data=json.loads(self.rfile.read(size))
+    if data.get('confirmed') is not True or not isinstance(data.get('id'),str):raise ValueError
+    remove_song(data['id'])
+    return self.respond({'deleted':True})
    if not 0<size<=536870912:raise ValueError
    line=self.rfile.readline(65536);meta=json.loads(line)
    if meta['mode'] not in ['append','replace','create'] or not meta['files']:raise ValueError
@@ -99,21 +123,12 @@ class Handler(SimpleHTTPRequestHandler):
    self.respond({'saved':len(names),'id':key})
   except (ValueError,KeyError,TypeError,OSError):self.send_error(400)
 if __name__=='__main__':
- for PORT in range(18643,18653):
-  ADDR='127.0.0.1:'+str(PORT)
-  SITE='http://'+ADDR
-  try:
-   server=ThreadingHTTPServer(('127.0.0.1',PORT),Handler)
-  except OSError:
-   try:
-    state=json.load(req.urlopen(SITE+'/library-status',timeout=1))
-    if state.get('base')==str(BASE):
-     if '--silent' not in __import__('sys').argv:webbrowser.open(SITE)
-     break
-   except (OSError,ValueError):pass
-  else:
-   if '--silent' not in __import__('sys').argv:webbrowser.open(SITE)
-   server.serve_forever()
-   break
+ try:server=ThreadingHTTPServer(('127.0.0.1',PORT),Handler)
+ except OSError:
+  state=json.load(req.urlopen(SITE+'/library-status',timeout=2))
+  if state.get('base')!=str(BASE) or state.get('version')!=2:
+   raise RuntimeError('请先关闭其他版本的吉他练习室。')
+  if '--silent' not in __import__('sys').argv:webbrowser.open(SITE)
  else:
-  raise RuntimeError('吉他练习室无法绑定本地端口。')
+  if '--silent' not in __import__('sys').argv:webbrowser.open(SITE)
+  server.serve_forever()

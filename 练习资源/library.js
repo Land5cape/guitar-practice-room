@@ -62,3 +62,46 @@ return {local,keys,settings,read,choose,error,openPDF,ready,normalize,checkCreat
  create:(i,files)=>autoSave(i,normalize(files),'create'),
  custom:()=>local?api('/library-custom'):Promise.resolve([])}
 })();
+
+const RemoveSong=(()=>{
+ const css=document.createElement('style');
+ css.textContent=`
+ .remove-track{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:#846d61;cursor:pointer;padding:5px;border-radius:6px;flex:none}
+ .remove-track:hover,.remove-track:focus-visible{background:#f8e4df;color:#a4392b}
+ #vocal .sources .remove-track{margin:0;padding:3px;background:none;color:#985649}
+ .song-entry>.remove-track{position:absolute;bottom:12px;left:10px}
+ .song-entry:has(>.remove-track) .card-meta{padding-left:27px;min-height:30px}
+ .confirm-removal{width:min(375px,92vw);padding:23px;color:#22352c;background:#fffefa;border:1px solid #dedfd4;border-radius:15px}
+ .confirm-removal::backdrop{background:#192c245c}
+ .confirm-removal h2{font-size:18px;margin:0;overflow-wrap:anywhere;display:block}
+ .confirm-removal p{font-size:14px;margin:12px 0 20px}
+ .confirm-removal div{display:flex;gap:10px;justify-content:flex-end}
+ .confirm-removal button{border:0;padding:8px 15px;cursor:pointer;background:#e9ede6;border-radius:8px;font-size:14px}
+ .confirm-removal button:last-child{background:#a13f31;color:white}
+ `;document.head.append(css);
+ function attach(parent,id,name){
+  if(!Library.local)return;
+  const b=document.createElement('button');b.type='button';b.className='remove-track';b.title='删除曲子';b.setAttribute('aria-label','删除《'+name+'》');
+  b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>';
+  parent.append(b);
+  b.onclick=e=>{
+   e.preventDefault();e.stopPropagation();
+   const d=document.createElement('dialog');d.className='confirm-removal';
+   d.innerHTML='<h2 id="remove-title"></h2><p></p><div><button autofocus>取消</button><button>确认删除</button></div>';
+   d.setAttribute('aria-labelledby','remove-title');
+   d.querySelector('h2').textContent='删除《'+name+'》？';
+   d.querySelector('p').textContent=id.startsWith('custom-')?'曲子和全部谱页将移到项目的「曲库回收站」。原始文件不受影响。':'从曲库移除这首曲子，保留原谱文件。';
+   document.body.append(d);d.onclose=()=>d.remove();
+   const [cancel,ok]=d.querySelectorAll('button');cancel.onclick=()=>d.close();
+   ok.onclick=async()=>{
+    ok.disabled=cancel.disabled=true;d.oncancel=ev=>ev.preventDefault();
+    try{
+     const r=await fetch('/library-delete',{method:'POST',headers:{'X-Guitar':'1'},body:JSON.stringify({id,confirmed:true})});
+     if(!r.ok)throw Error();
+     location.reload();
+    }catch{d.querySelector('p').textContent='删除未确认，请刷新曲库检查后再试。';cancel.disabled=false;d.oncancel=null}
+   };d.showModal()
+  }
+ }
+ return {attach}
+})();
